@@ -9,8 +9,10 @@ belong to Phase II (4 Feb – 12 Mar 2027).
 | File | Purpose |
 |---|---|
 | `qic2026_phase1_proposal.md` | Source proposal, three parts in the official order |
+| `qic2026_phase1_proposal.docx` | Editable Word document generated from the Markdown |
 | `qic2026_phase1_proposal.html` | Print-ready version; open in a browser and “Print → Save as PDF” (A4) |
 | `render_proposal.py` | Regenerates the HTML from the Markdown |
+| `render_proposal_docx.py` | Regenerates the DOCX from the Markdown (standard library only) |
 
 ## Official structure and length
 
@@ -37,8 +39,9 @@ details and full benchmarks are reserved for Phase II.
 
 1. Replace the team placeholders (`[Team name]`, `[Name]`, `[institution]`) in
    the Markdown.
-2. Re-render: `python3 phase1/render_proposal.py`.
-3. Print the HTML to PDF (A4, 3 pages target).
+2. Re-render both formats:
+   `python3 phase1/render_proposal.py && python3 phase1/render_proposal_docx.py`.
+3. Edit the DOCX if needed, or print the HTML to PDF (A4, 3 pages target).
 4. Check the official Aqora Submission tab for any extra fields or file-size
    limits.
 5. Submit well before **3 January 2027**.
