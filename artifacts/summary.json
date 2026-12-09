@@ -1,0 +1,828 @@
+{
+  "config": {
+    "P_B": 1000.0,
+    "xi": 100.0,
+    "rho": 10.0,
+    "gamma": 10.0,
+    "tau": 10.0,
+    "alpha": 1.0,
+    "budget": 100.0,
+    "std_ddof": 1
+  },
+  "dataset": {
+    "n_probes": 260,
+    "n_targets": 80,
+    "n_covering_probes": 65,
+    "mean_gc": 0.5027923076923076,
+    "std_gc": 0.08373023387135654,
+    "mean_tm": 62.38211538461539,
+    "std_tm": 3.3479451062571846,
+    "mean_off": 0.05186923076923077,
+    "std_off": 0.04414662975046813,
+    "total_weight": 224
+  },
+  "same_chromosome": true,
+  "template_reproduction": {
+    "panel": [
+      "P20005",
+      "P20007",
+      "P20008",
+      "P20012",
+      "P20022",
+      "P20037",
+      "P20045",
+      "P20055",
+      "P20059",
+      "P20071",
+      "P20073",
+      "P20076",
+      "P20083",
+      "P20089",
+      "P20090",
+      "P20096",
+      "P20106",
+      "P20110",
+      "P20116",
+      "P20118",
+      "P20122",
+      "P20125",
+      "P20134",
+      "P20137",
+      "P20152",
+      "P20155",
+      "P20159",
+      "P20166",
+      "P20170",
+      "P20173",
+      "P20178",
+      "P20179",
+      "P20180",
+      "P20181",
+      "P20194",
+      "P20199",
+      "P20200",
+      "P20204",
+      "P20210",
+      "P20222",
+      "P20227",
+      "P20233",
+      "P20235",
+      "P20237",
+      "P20238",
+      "P20252"
+    ],
+    "num_probes": 46,
+    "Q": 7529.588689934998,
+    "published_Q": 7529.6,
+    "abs_error": 0.011310065002362535,
+    "terms": {
+      "budget": 0.0,
+      "off_target": 574.9023230868687,
+      "gc": 458.2620169229542,
+      "tm": 451.42434992517536,
+      "coverage_reward": -55.0,
+      "coverage_shaping": 6100.0
+    },
+    "kpis": {
+      "weighted_coverage_pct": 24.553571428571427,
+      "covered_weight": 55.0,
+      "total_weight": 224.0,
+      "total_cost": 99.0,
+      "budget_usage_pct": 99.0,
+      "mean_gc_deviation": 0.06703076923076923,
+      "mean_tm_deviation": 2.5863963210702337,
+      "num_probes": 46.0,
+      "num_targets_covered": 19.0,
+      "num_targets": 80.0,
+      "num_uncovered": 61.0
+    }
+  },
+  "recommended": {
+    "method": "exact-dp",
+    "objective": "qubo",
+    "Q": 2861.921248483034,
+    "cost": 100.0,
+    "feasible": true,
+    "selected_probes": [
+      "P20012",
+      "P20017",
+      "P20018",
+      "P20028",
+      "P20029",
+      "P20041",
+      "P20047",
+      "P20048",
+      "P20058",
+      "P20059",
+      "P20063",
+      "P20067",
+      "P20070",
+      "P20071",
+      "P20078",
+      "P20087",
+      "P20088",
+      "P20093",
+      "P20094",
+      "P20116",
+      "P20117",
+      "P20118",
+      "P20123",
+      "P20131",
+      "P20133",
+      "P20134",
+      "P20137",
+      "P20142",
+      "P20150",
+      "P20168",
+      "P20170",
+      "P20188",
+      "P20195",
+      "P20200",
+      "P20204",
+      "P20205",
+      "P20208",
+      "P20210",
+      "P20211",
+      "P20215",
+      "P20243",
+      "P20244",
+      "P20246",
+      "P20251",
+      "P20253",
+      "P20255",
+      "P20257",
+      "P20258"
+    ],
+    "kpis": {
+      "weighted_coverage_pct": 80.80357142857143,
+      "covered_weight": 181.0,
+      "total_weight": 224.0,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "mean_gc_deviation": 0.06508333333333334,
+      "mean_tm_deviation": 2.3949679487179485,
+      "num_probes": 48.0,
+      "num_targets_covered": 63.0,
+      "num_targets": 80.0,
+      "num_uncovered": 17.0
+    },
+    "terms": {
+      "budget": 0.0,
+      "off_target": 547.4936622935231,
+      "gc": 406.07087766571954,
+      "tm": 389.35670852379144,
+      "coverage_reward": -181.0,
+      "coverage_shaping": 1700.0
+    },
+    "meta": {
+      "method": "0/1 knapsack dynamic programming",
+      "dp_cost": 100,
+      "dp_benefit": 5138.078751516966,
+      "optimality": "proven exact"
+    }
+  },
+  "coverage_optimum": {
+    "method": "exact-dp",
+    "objective": "coverage",
+    "Q": 3120.0542836129057,
+    "cost": 100.0,
+    "feasible": true,
+    "selected_probes": [
+      "P20012",
+      "P20017",
+      "P20018",
+      "P20028",
+      "P20029",
+      "P20041",
+      "P20047",
+      "P20058",
+      "P20059",
+      "P20063",
+      "P20067",
+      "P20070",
+      "P20071",
+      "P20078",
+      "P20086",
+      "P20087",
+      "P20088",
+      "P20093",
+      "P20094",
+      "P20098",
+      "P20109",
+      "P20116",
+      "P20117",
+      "P20118",
+      "P20123",
+      "P20133",
+      "P20137",
+      "P20142",
+      "P20150",
+      "P20168",
+      "P20170",
+      "P20185",
+      "P20188",
+      "P20189",
+      "P20196",
+      "P20200",
+      "P20204",
+      "P20205",
+      "P20210",
+      "P20215",
+      "P20239",
+      "P20243",
+      "P20244",
+      "P20246",
+      "P20251",
+      "P20253",
+      "P20255",
+      "P20258"
+    ],
+    "kpis": {
+      "weighted_coverage_pct": 87.5,
+      "covered_weight": 196.0,
+      "total_weight": 224.0,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "mean_gc_deviation": 0.07334198717948719,
+      "mean_tm_deviation": 2.563125,
+      "num_probes": 48.0,
+      "num_targets_covered": 62.0,
+      "num_targets": 80.0,
+      "num_uncovered": 18.0
+    },
+    "terms": {
+      "budget": 0.0,
+      "off_target": 566.5211623484076,
+      "gc": 498.0980505572951,
+      "tm": 451.43507070720295,
+      "coverage_reward": -196.0,
+      "coverage_shaping": 1800.0
+    },
+    "meta": {
+      "method": "0/1 knapsack dynamic programming",
+      "dp_cost": 100,
+      "dp_weight": 196.0,
+      "dp_benefit": 4879.945716387095,
+      "optimality": "proven exact for weighted coverage under budget"
+    }
+  },
+  "solutions": [
+    {
+      "method": "exact-dp",
+      "objective": "qubo",
+      "Q": 2861.921248483034,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 80.80357142857143,
+      "covered_weight": 181.0,
+      "mean_gc_deviation": 0.06508333333333334,
+      "mean_tm_deviation": 2.3949679487179485,
+      "num_probes": 48,
+      "num_targets_covered": 63,
+      "feasible": true
+    },
+    {
+      "method": "exact-dp",
+      "objective": "coverage",
+      "Q": 3120.0542836129057,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 87.5,
+      "covered_weight": 196.0,
+      "mean_gc_deviation": 0.07334198717948719,
+      "mean_tm_deviation": 2.563125,
+      "num_probes": 48,
+      "num_targets_covered": 62,
+      "feasible": true
+    },
+    {
+      "method": "greedy+local",
+      "objective": "qubo",
+      "Q": 2866.7905015191445,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 78.57142857142857,
+      "covered_weight": 176.0,
+      "mean_gc_deviation": 0.06484198717948718,
+      "mean_tm_deviation": 2.4670512820512815,
+      "num_probes": 48,
+      "num_targets_covered": 63,
+      "feasible": true
+    },
+    {
+      "method": "greedy+local",
+      "objective": "coverage",
+      "Q": 2866.7905015191445,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 78.57142857142857,
+      "covered_weight": 176.0,
+      "mean_gc_deviation": 0.06484198717948718,
+      "mean_tm_deviation": 2.4670512820512815,
+      "num_probes": 48,
+      "num_targets_covered": 63,
+      "feasible": true
+    },
+    {
+      "method": "simulated-annealing",
+      "objective": "qubo",
+      "Q": 2937.6132178215616,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 77.23214285714286,
+      "covered_weight": 173.0,
+      "mean_gc_deviation": 0.06646006546644845,
+      "mean_tm_deviation": 2.442352700490998,
+      "num_probes": 47,
+      "num_targets_covered": 62,
+      "feasible": true
+    },
+    {
+      "method": "ilp-branch-and-bound",
+      "objective": "qubo",
+      "Q": 2861.921248483034,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 80.80357142857143,
+      "covered_weight": 181.0,
+      "mean_gc_deviation": 0.06508333333333334,
+      "mean_tm_deviation": 2.3949679487179485,
+      "num_probes": 48,
+      "num_targets_covered": 63,
+      "feasible": true
+    },
+    {
+      "method": "ilp-branch-and-bound",
+      "objective": "coverage",
+      "Q": 3120.0542836129057,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 87.5,
+      "covered_weight": 196.0,
+      "mean_gc_deviation": 0.07334198717948719,
+      "mean_tm_deviation": 2.563125,
+      "num_probes": 48,
+      "num_targets_covered": 62,
+      "feasible": true
+    },
+    {
+      "method": "chromosome-lagrangian",
+      "objective": "qubo",
+      "Q": 2882.6870234700564,
+      "total_cost": 99.0,
+      "budget_usage_pct": 99.0,
+      "weighted_coverage_pct": 80.35714285714286,
+      "covered_weight": 180.0,
+      "mean_gc_deviation": 0.06596698717948718,
+      "mean_tm_deviation": 2.4171714743589736,
+      "num_probes": 48,
+      "num_targets_covered": 63,
+      "feasible": true
+    }
+  ],
+  "hybrid": {
+    "Q": 2882.6870234700564,
+    "cost": 99.0,
+    "lambda": 21.85060656095586,
+    "lambda_positive": true,
+    "gap_to_exact": 20.76577498702227,
+    "dual_benefit_upper_bound": 5139.1635830909,
+    "allocations": [
+      {
+        "chromosome": "chr1",
+        "n_probes": 4,
+        "allocated_cost": 6,
+        "selected": [
+          "P20012",
+          "P20123",
+          "P20211"
+        ]
+      },
+      {
+        "chromosome": "chr10",
+        "n_probes": 3,
+        "allocated_cost": 2,
+        "selected": [
+          "P20059"
+        ]
+      },
+      {
+        "chromosome": "chr11",
+        "n_probes": 5,
+        "allocated_cost": 10,
+        "selected": [
+          "P20070",
+          "P20087",
+          "P20117",
+          "P20210"
+        ]
+      },
+      {
+        "chromosome": "chr12",
+        "n_probes": 3,
+        "allocated_cost": 3,
+        "selected": [
+          "P20078",
+          "P20243"
+        ]
+      },
+      {
+        "chromosome": "chr13",
+        "n_probes": 3,
+        "allocated_cost": 2,
+        "selected": [
+          "P20041"
+        ]
+      },
+      {
+        "chromosome": "chr14",
+        "n_probes": 2,
+        "allocated_cost": 5,
+        "selected": [
+          "P20168",
+          "P20208"
+        ]
+      },
+      {
+        "chromosome": "chr15",
+        "n_probes": 2,
+        "allocated_cost": 2,
+        "selected": [
+          "P20028"
+        ]
+      },
+      {
+        "chromosome": "chr16",
+        "n_probes": 1,
+        "allocated_cost": 1,
+        "selected": [
+          "P20188"
+        ]
+      },
+      {
+        "chromosome": "chr17",
+        "n_probes": 2,
+        "allocated_cost": 2,
+        "selected": [
+          "P20258"
+        ]
+      },
+      {
+        "chromosome": "chr18",
+        "n_probes": 2,
+        "allocated_cost": 1,
+        "selected": [
+          "P20215"
+        ]
+      },
+      {
+        "chromosome": "chr19",
+        "n_probes": 5,
+        "allocated_cost": 13,
+        "selected": [
+          "P20018",
+          "P20029",
+          "P20048",
+          "P20086",
+          "P20134"
+        ]
+      },
+      {
+        "chromosome": "chr2",
+        "n_probes": 2,
+        "allocated_cost": 6,
+        "selected": [
+          "P20118",
+          "P20255"
+        ]
+      },
+      {
+        "chromosome": "chr20",
+        "n_probes": 4,
+        "allocated_cost": 7,
+        "selected": [
+          "P20058",
+          "P20067",
+          "P20116"
+        ]
+      },
+      {
+        "chromosome": "chr21",
+        "n_probes": 2,
+        "allocated_cost": 4,
+        "selected": [
+          "P20257"
+        ]
+      },
+      {
+        "chromosome": "chr22",
+        "n_probes": 4,
+        "allocated_cost": 6,
+        "selected": [
+          "P20063",
+          "P20094",
+          "P20131"
+        ]
+      },
+      {
+        "chromosome": "chr4",
+        "n_probes": 4,
+        "allocated_cost": 3,
+        "selected": [
+          "P20133",
+          "P20246"
+        ]
+      },
+      {
+        "chromosome": "chr5",
+        "n_probes": 6,
+        "allocated_cost": 10,
+        "selected": [
+          "P20071",
+          "P20150",
+          "P20195",
+          "P20200",
+          "P20251"
+        ]
+      },
+      {
+        "chromosome": "chr6",
+        "n_probes": 4,
+        "allocated_cost": 7,
+        "selected": [
+          "P20017",
+          "P20047",
+          "P20170",
+          "P20205"
+        ]
+      },
+      {
+        "chromosome": "chr7",
+        "n_probes": 4,
+        "allocated_cost": 7,
+        "selected": [
+          "P20088",
+          "P20093",
+          "P20204",
+          "P20253"
+        ]
+      },
+      {
+        "chromosome": "chr8",
+        "n_probes": 2,
+        "allocated_cost": 1,
+        "selected": [
+          "P20137"
+        ]
+      },
+      {
+        "chromosome": "chr9",
+        "n_probes": 1,
+        "allocated_cost": 1,
+        "selected": [
+          "P20244"
+        ]
+      }
+    ]
+  },
+  "qaoa_demo": {
+    "chromosome": "chr5",
+    "probes": [
+      "P20071",
+      "P20150",
+      "P20195",
+      "P20196",
+      "P20200",
+      "P20251"
+    ],
+    "budget": 10,
+    "n_qubits": 10,
+    "p": 1,
+    "exact_energy": 7518.321087440403,
+    "sampled_best_energy": 7518.321087440403,
+    "found_optimum": true,
+    "probability_of_exact": 0.0018410817276853066,
+    "qaoa_selected": [
+      "P20071",
+      "P20150",
+      "P20195",
+      "P20200",
+      "P20251"
+    ],
+    "qaoa_benefit": 481.6789125595841,
+    "exact_benefit": 481.6789125595841,
+    "exact_selected": [
+      "P20071",
+      "P20150",
+      "P20195",
+      "P20200",
+      "P20251"
+    ],
+    "benefit_gap": 0.0,
+    "result": {
+      "n_qubits": 10,
+      "p": 1,
+      "params": [
+        2.7858935718910685,
+        4.675492784775685
+      ],
+      "expected_energy": 19939.606846863993,
+      "exact_energy": 7518.321087440403,
+      "exact_bits": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "most_probable_bits": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "most_probable_energy": 11831.054930988466,
+      "sampled_best_bits": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sampled_best_energy": 7518.321087440403,
+      "probability_of_exact": 0.0018410817276853066,
+      "found_optimum": true,
+      "energy_shift": 7518.321087440403,
+      "energy_scale": 323940.99226082355
+    }
+  },
+  "qubo_verification": {
+    "max_abs_error_direct_vs_slack": 9.094947017729282e-13,
+    "max_abs_error_slack_vs_bruteforce": 2.6939233066514134e-09,
+    "trials": 50.0
+  },
+  "pareto_frontier": [
+    {
+      "covered_weight": 181,
+      "weighted_coverage_pct": 80.80357142857143,
+      "Q": 2861.921248483034,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 182,
+      "weighted_coverage_pct": 81.25,
+      "Q": 2867.5312110510577,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 184,
+      "weighted_coverage_pct": 82.14285714285714,
+      "Q": 2868.4914992198383,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 185,
+      "weighted_coverage_pct": 82.58928571428571,
+      "Q": 2877.2696355639046,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 186,
+      "weighted_coverage_pct": 83.03571428571429,
+      "Q": 2882.8795981319263,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 187,
+      "weighted_coverage_pct": 83.48214285714286,
+      "Q": 2895.282934650718,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 188,
+      "weighted_coverage_pct": 83.92857142857143,
+      "Q": 2899.791602633107,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 189,
+      "weighted_coverage_pct": 84.375,
+      "Q": 2908.1908102845146,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 190,
+      "weighted_coverage_pct": 84.82142857142857,
+      "Q": 2916.968946628581,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 191,
+      "weighted_coverage_pct": 85.26785714285714,
+      "Q": 2932.4643591380363,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 192,
+      "weighted_coverage_pct": 85.71428571428571,
+      "Q": 2957.24513364993,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 193,
+      "weighted_coverage_pct": 86.16071428571429,
+      "Q": 2998.4811647855777,
+      "cost": 100,
+      "n_probes": 49,
+      "n_targets": 64
+    },
+    {
+      "covered_weight": 194,
+      "weighted_coverage_pct": 86.60714285714286,
+      "Q": 3023.2711132010036,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 195,
+      "weighted_coverage_pct": 87.05357142857143,
+      "Q": 3064.5071443366514,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 63
+    },
+    {
+      "covered_weight": 196,
+      "weighted_coverage_pct": 87.5,
+      "Q": 3120.0542836129052,
+      "cost": 100,
+      "n_probes": 48,
+      "n_targets": 62
+    }
+  ],
+  "validation": {
+    "panel_path": "<memory>",
+    "passed": true,
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "Q": 2861.921248483034,
+      "total_cost": 100.0,
+      "budget_usage_pct": 100.0,
+      "weighted_coverage_pct": 80.80357142857143,
+      "covered_weight": 181.0,
+      "mean_gc_deviation": 0.06508333333333334,
+      "mean_tm_deviation": 2.3949679487179485,
+      "num_probes": 48.0,
+      "num_targets_covered": 63.0
+    },
+    "terms": {
+      "budget": 0.0,
+      "off_target": 547.4936622935231,
+      "gc": 406.07087766571954,
+      "tm": 389.35670852379144,
+      "coverage_reward": -181.0,
+      "coverage_shaping": 1700.0
+    }
+  },
+  "runtime_seconds": 10.315276622772217
+}

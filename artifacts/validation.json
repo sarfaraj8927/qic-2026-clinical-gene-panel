@@ -1,0 +1,25 @@
+{
+  "panel_path": "<memory>",
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "Q": 2861.921248483034,
+    "total_cost": 100.0,
+    "budget_usage_pct": 100.0,
+    "weighted_coverage_pct": 80.80357142857143,
+    "covered_weight": 181.0,
+    "mean_gc_deviation": 0.06508333333333334,
+    "mean_tm_deviation": 2.3949679487179485,
+    "num_probes": 48.0,
+    "num_targets_covered": 63.0
+  },
+  "terms": {
+    "budget": 0.0,
+    "off_target": 547.4936622935231,
+    "gc": 406.07087766571954,
+    "tm": 389.35670852379144,
+    "coverage_reward": -181.0,
+    "coverage_shaping": 1700.0
+  }
+}
