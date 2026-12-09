@@ -18,8 +18,9 @@ the optimisation, and proves the optimum exactly.
 * **Beyond the provided instance:** an exact general multi-coverer QUBO, a
   certificate-backed exact kernel, a learned probe ranker, and measured scaling
   evidence (`artifacts/phase1_evidence.md`).
-* **Phase-I concept document:** `phase1/qic2026_phase1_proposal.md` (print-ready
-  HTML alongside it), mapped to the official judging rubric.
+* **Phase-I concept document:** `phase1/qic2026_phase1_proposal.md`, with an
+  editable DOCX and print-ready HTML alongside it, mapped to the official
+  judging rubric.
 
 ---
 
