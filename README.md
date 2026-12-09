@@ -5,7 +5,7 @@ Design** track (Sidra Medicine on Aqora).
 
 The repository that shipped with the track contains a framework whose objective
 does **not** match the published benchmark and whose ILP returns an empty panel.
-This branch (`solution/qic-2026`) re-derives the official objective from the
+This repository re-derives the official objective from the
 track template, reproduces the published benchmark to 4 decimal places, fixes
 the optimisation, and proves the optimum exactly.
 
