@@ -62,7 +62,7 @@ Two safeguards keep the reduction honest:
 * **Exact kernel.** Probes that cover no target, and probes dominated on an identical coverage set by a cheaper/cleaner probe, are removed with a certificate: the optimum is unchanged.
 * **Coverage-aware selection.** A pure top-`k` list can pick redundant alternatives and leave a target uncovered. The selector mixes learned importance with the clinical weight of newly covered targets, then repairs uncovered targets by swaps.
 
-On held-out panels the gradient-boosted ranker reaches Pearson 0.592 and Spearman 0.516 against exact importance labels. At 60% retention (8.2 probes on average) the compressed exact optimum still equals the full optimum on 83.3% of test panels, with mean `Q` gap 4.25 and 99.65% coverage. At 40% retention the exact rate is 66.7% — the honest trade-off: aggressive compression is a speed/quality knob, not a free lunch.
+On held-out panels the gradient-boosted ranker reaches Pearson 0.592 and Spearman 0.516 against exact importance labels; an ablation trained on binary optimal-panel labels scores 0.581 / 0.498, so Boltzmann smoothing improves rank correlation without changing the 60%-retention panel. At 60% retention (8.2 probes on average) the compressed exact optimum still equals the full optimum on 83.3% of test panels, with mean `Q` gap 4.25 and 99.65% coverage. At 40% retention the exact rate is 66.7% — the honest trade-off: aggressive compression is a speed/quality knob, not a free lunch.
 
 ### 5. Hybrid pipeline
 
@@ -97,14 +97,14 @@ Phase II will use statevector simulation for blocks up to ~24 qubits, shot-based
 | Exact optimum on the track instance | `Q = 2861.9212`, cost 100, 48 probes, 63/80 targets, 80.804% |
 | Coverage hedge | `Q = 3120.0543`, 87.5% weighted coverage, cost 100 |
 | General multi-coverer QUBO | Exact to machine precision on exhaustive small-instance checks |
-| Exact classical scaling | 200 / 500 / 1,000-target instances solved exactly in 0.05 / 0.45 / 3.3 s |
+| Exact classical scaling | 200 / 500 / 1,000-target instances solved exactly in 0.02 / 0.21 / 1.8 s |
 | AI transfer | Held-out Pearson 0.592, Spearman 0.516 |
 | AI compression | 60% retention: 83.3% exact, mean `Q` gap 4.25, 99.65% coverage |
 | Quantum demonstrator (official block) | `chr5` 10-qubit QAOA (`p = 1`) finds the block ground state |
 | Quantum demonstrator (general QUBO) | 10-qubit QAOA finds the ground state of a multi-coverer QUBO; decoded `Q = 19.594` matches the exact optimum |
-| Reproducibility | 56 automated tests; independent validator recomputes every KPI from raw CSVs |
+| Reproducibility | 57 automated tests; independent validator recomputes every KPI from raw CSVs |
 
-General scaling experiments (20 / 50 / 100 targets, 2–4 coverers per target) are in the repository. On the 50-target / 91-probe instance, AI-pruned search found a better panel than full simulated annealing (`Q = 695.63` vs `734.37`) with about 5× less search time; on the 100-target / 191-probe instance it was about 2.8× faster for a 1.5% `Q` gap. The point is not that 72 variables demonstrate quantum advantage; it is that the verification backbone, the general formulation, and the AI reduction layer already exist and can be measured.
+General scaling experiments (20 / 50 / 100 targets, 2–4 coverers per target) are in the repository. On the 50-target / 91-probe instance, AI-pruned search found a better panel than full simulated annealing (`Q = 695.63` vs `734.37`); on the 100-target / 191-probe instance it landed within 1.5% of the full search `Q` while evaluating half the candidate probes. Wall-clock timings are device-dependent and are not used as a claim. The point is not that 72 variables demonstrate quantum advantage; it is that the verification backbone, the general formulation, and the AI reduction layer already exist and can be measured.
 
 ## Novelty, Scalability & Expected Impact
 

@@ -104,6 +104,26 @@ def soft_importance_labels(
     return probe_ids, frequencies
 
 
+def binary_importance_labels(
+    objective: OfficialObjective,
+    max_probes: int = 20,
+    probes: Sequence[str] | None = None,
+) -> Tuple[Tuple[str, ...], np.ndarray]:
+    """Average membership over all exactly optimal panels.
+
+    Ties are averaged rather than broken arbitrarily, so the label still
+    contains information about interchangeable probes.
+    """
+    probe_ids = tuple(probes if probes is not None else objective.dataset.covering_probe_ids())
+    q_values, masks = enumerate_panels(
+        objective, max_probes=max_probes, probes=probe_ids
+    )
+    best = float(np.min(q_values))
+    winners = masks[np.isclose(q_values, best, atol=1e-9, rtol=0.0)]
+    frequencies = winners.astype(np.float64).mean(axis=0)
+    return probe_ids, frequencies
+
+
 @dataclass
 class TrainingSet:
     X: np.ndarray
@@ -120,7 +140,10 @@ def build_training_set(
     temperature: float = 5.0,
     max_probes: int = 20,
     skip_oversized: bool = True,
+    label_mode: str = "boltzmann",
 ) -> TrainingSet:
+    if label_mode not in ("boltzmann", "binary"):
+        raise ValueError("label_mode must be 'boltzmann' or 'binary'")
     xs: List[np.ndarray] = []
     ys: List[np.ndarray] = []
     ids: List[np.ndarray] = []
@@ -134,9 +157,17 @@ def build_training_set(
                 f"exceeds max_probes={max_probes}"
             )
         probe_ids, X = probe_feature_matrix(objective)
-        _, y = soft_importance_labels(
-            objective, temperature=temperature, max_probes=max_probes, probes=probe_ids
-        )
+        if label_mode == "binary":
+            _, y = binary_importance_labels(
+                objective, max_probes=max_probes, probes=probe_ids
+            )
+        else:
+            _, y = soft_importance_labels(
+                objective,
+                temperature=temperature,
+                max_probes=max_probes,
+                probes=probe_ids,
+            )
         xs.append(X)
         ys.append(y)
         ids.append(np.full(len(probe_ids), instance_index, dtype=np.int64))

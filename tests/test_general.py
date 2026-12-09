@@ -16,9 +16,11 @@ sys.path.insert(0, str(ROOT))
 from qic_panel.ai import (  # noqa: E402
     GradientBoostRanker,
     LinearRanker,
+    binary_importance_labels,
     build_training_set,
     coverage_aware_selection,
     probe_feature_matrix,
+    soft_importance_labels,
 )
 from qic_panel.config import OfficialConfig  # noqa: E402
 from qic_panel.data import Dataset, Probe, Target  # noqa: E402
@@ -181,6 +183,19 @@ class TestAIRanker(unittest.TestCase):
             predictions = model.predict(train.X)
             self.assertEqual(predictions.shape, (len(train),))
             self.assertTrue(np.all(np.isfinite(predictions)))
+
+    def test_binary_labels_are_membership_frequencies(self) -> None:
+        inst = generate_instance(
+            GeneratorSpec(n_targets=4, n_probes=10, coverers_min=2, coverers_max=3, seed=3)
+        )
+        ids, binary = binary_importance_labels(inst.objective, max_probes=20)
+        _, soft = soft_importance_labels(inst.objective, max_probes=20)
+        self.assertEqual(len(ids), len(binary))
+        self.assertTrue(np.all(binary >= 0.0))
+        self.assertTrue(np.all(binary <= 1.0))
+        self.assertGreater(float(binary.max()), 0.0)
+        # Both labels describe the same probes, so their supports overlap.
+        self.assertTrue(np.any((binary > 0) & (soft > 0)))
 
     def test_coverage_aware_selection(self) -> None:
         inst = generate_instance(
