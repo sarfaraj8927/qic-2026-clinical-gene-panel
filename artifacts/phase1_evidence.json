@@ -1,0 +1,224 @@
+{
+  "ai_transfer": {
+    "compression": [
+      {
+        "keep_fraction": 0.4,
+        "max_Q_gap": 84.77853436092727,
+        "mean_Q_gap": 11.499263858419448,
+        "mean_coverage_pct": 98.72685185185185,
+        "mean_kept": 5.416666666666667,
+        "pct_exact": 66.66666666666667
+      },
+      {
+        "keep_fraction": 0.5,
+        "max_Q_gap": 49.388497203336115,
+        "mean_Q_gap": 4.434385995008844,
+        "mean_coverage_pct": 99.65277777777777,
+        "mean_kept": 6.833333333333333,
+        "pct_exact": 75.0
+      },
+      {
+        "keep_fraction": 0.6,
+        "max_Q_gap": 49.388497203336115,
+        "mean_Q_gap": 4.253523996768771,
+        "mean_coverage_pct": 99.65277777777777,
+        "mean_kept": 8.166666666666666,
+        "pct_exact": 83.33333333333333
+      },
+      {
+        "keep_fraction": 0.7,
+        "max_Q_gap": 49.388497203336115,
+        "mean_Q_gap": 4.253523996768771,
+        "mean_coverage_pct": 99.65277777777777,
+        "mean_kept": 9.5,
+        "pct_exact": 83.33333333333333
+      },
+      {
+        "keep_fraction": 0.8,
+        "max_Q_gap": 1.6537907578891335,
+        "mean_Q_gap": 0.13781589649076112,
+        "mean_coverage_pct": 100.0,
+        "mean_kept": 10.75,
+        "pct_exact": 91.66666666666667
+      }
+    ],
+    "n_test_instances": 12,
+    "n_train_instances": 24,
+    "ranking_metrics": {
+      "gradient_boosting": {
+        "pearson": 0.5919777351292471,
+        "spearman": 0.5156818521176106,
+        "top_0.25_mean_importance": 0.6045569241221532,
+        "top_0.25_positive_rate": 1.0,
+        "top_0.50_mean_importance": 0.5386793634132642,
+        "top_0.50_positive_rate": 1.0,
+        "top_0.75_mean_importance": 0.4144594432971205,
+        "top_0.75_positive_rate": 1.0
+      },
+      "linear": {
+        "pearson": 0.5635884816449411,
+        "spearman": 0.5059429841744084,
+        "top_0.25_mean_importance": 0.6532089160355671,
+        "top_0.25_positive_rate": 1.0,
+        "top_0.50_mean_importance": 0.5316479562195957,
+        "top_0.50_positive_rate": 1.0,
+        "top_0.75_mean_importance": 0.42720084493730653,
+        "top_0.75_positive_rate": 1.0
+      }
+    },
+    "training_samples": 351
+  },
+  "general": [
+    {
+      "ai_pruned_Q": 244.7334227207817,
+      "ai_pruned_cost": 34.0,
+      "ai_pruned_coverage_pct": 95.3125,
+      "ai_pruned_k": 20,
+      "ai_pruned_seconds": 0.12376799999765353,
+      "budget": 35.0,
+      "full_Q": 195.47104319112913,
+      "full_cost": 33.0,
+      "full_coverage_pct": 100.0,
+      "full_seconds": 0.1967747699964093,
+      "greedy_Q": 389.55057150175844,
+      "greedy_cost": 20.0,
+      "greedy_coverage_pct": 95.3125,
+      "greedy_seconds": 0.0012673839955823496,
+      "kernel_kept": 28,
+      "kernel_removed": 32,
+      "n_covering_probes": 33,
+      "n_probes": 60,
+      "n_targets": 20,
+      "total_covering_cost": 88
+    },
+    {
+      "ai_pruned_Q": 695.6265149828633,
+      "ai_pruned_cost": 72.0,
+      "ai_pruned_coverage_pct": 92.36111111111111,
+      "ai_pruned_k": 46,
+      "ai_pruned_seconds": 0.25571169199974975,
+      "budget": 90.0,
+      "full_Q": 734.3713295728817,
+      "full_cost": 63.0,
+      "full_coverage_pct": 93.05555555555556,
+      "full_seconds": 1.2838674610029557,
+      "greedy_Q": 1044.5934216438995,
+      "greedy_cost": 44.0,
+      "greedy_coverage_pct": 90.97222222222223,
+      "greedy_seconds": 0.009089846003917046,
+      "kernel_kept": 74,
+      "kernel_removed": 76,
+      "n_covering_probes": 91,
+      "n_probes": 150,
+      "n_targets": 50,
+      "total_covering_cost": 226
+    },
+    {
+      "ai_pruned_Q": 1261.974523552539,
+      "ai_pruned_cost": 120.0,
+      "ai_pruned_coverage_pct": 94.21768707482993,
+      "ai_pruned_k": 96,
+      "ai_pruned_seconds": 6.530882231003488,
+      "budget": 191.0,
+      "full_Q": 1243.467074912519,
+      "full_cost": 136.0,
+      "full_coverage_pct": 98.63945578231292,
+      "full_seconds": 18.475587693996204,
+      "greedy_Q": 1466.1811012907501,
+      "greedy_cost": 113.0,
+      "greedy_coverage_pct": 98.63945578231292,
+      "greedy_seconds": 0.06422515399754047,
+      "kernel_kept": 168,
+      "kernel_removed": 132,
+      "n_covering_probes": 191,
+      "n_probes": 300,
+      "n_targets": 100,
+      "total_covering_cost": 477
+    }
+  ],
+  "general_qaoa": {
+    "Q_exact": 19.594158127055042,
+    "Q_sampled": 19.594158127055042,
+    "decoded_ok": true,
+    "found_ground_state": true,
+    "n_covering_probes": 2,
+    "n_qubits": 10,
+    "n_targets": 2,
+    "p": 1,
+    "qubo_ground_energy": 19.59415812708903,
+    "qubo_size": 10,
+    "sampled_energy": 19.59415812708903,
+    "seed": 1,
+    "selected_probes": [
+      "P0001"
+    ]
+  },
+  "official_kernel": {
+    "budget": 100.0,
+    "exact_Q": 2861.921248483034,
+    "kernel_compression_ratio": 0.25,
+    "kernel_kept": 65,
+    "kernel_removed": 195,
+    "n_covering_probes": 65,
+    "n_probes": 260,
+    "n_targets": 80,
+    "removed_reasons": {
+      "covers no target": 195,
+      "dominated by": 0
+    },
+    "total_covering_cost": 155
+  },
+  "single_coverer": [
+    {
+      "Q": 5937.077315688099,
+      "budget": 200.0,
+      "cost": 200.0,
+      "coverage_pct": 80.5732484076433,
+      "greedy_Q": 5959.978237569994,
+      "greedy_cost": 199.0,
+      "greedy_coverage_pct": 81.21019108280255,
+      "greedy_seconds": 0.07659938500000862,
+      "method": "exact-dp",
+      "n_covering_probes": 131,
+      "n_probes": 260,
+      "n_selected": 92,
+      "n_targets": 200,
+      "seconds": 0.047652307999669574,
+      "total_covering_cost": 334
+    },
+    {
+      "Q": 15098.677281566934,
+      "budget": 512.0,
+      "cost": 512.0,
+      "coverage_pct": 79.6916890080429,
+      "greedy_Q": 15098.677281566934,
+      "greedy_cost": 512.0,
+      "greedy_coverage_pct": 79.6916890080429,
+      "greedy_seconds": 0.8064148470002692,
+      "method": "exact-dp",
+      "n_covering_probes": 342,
+      "n_probes": 650,
+      "n_selected": 241,
+      "n_targets": 500,
+      "seconds": 0.4504147699990426,
+      "total_covering_cost": 853
+    },
+    {
+      "Q": 30569.042864658175,
+      "budget": 1032.0,
+      "cost": 1032.0,
+      "coverage_pct": 80.34244320052683,
+      "greedy_Q": 30569.042864658175,
+      "greedy_cost": 1032.0,
+      "greedy_coverage_pct": 80.34244320052683,
+      "greedy_seconds": 16.750027615998988,
+      "method": "exact-dp",
+      "n_covering_probes": 692,
+      "n_probes": 1300,
+      "n_selected": 490,
+      "n_targets": 1000,
+      "seconds": 3.322771153994836,
+      "total_covering_cost": 1720
+    }
+  ]
+}

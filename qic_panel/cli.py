@@ -274,6 +274,17 @@ def _markdown_report(summary: Dict[str, object]) -> str:
         f"- max |min_slack E − brute-force slack min| = "
         f"{ver['max_abs_error_slack_vs_bruteforce']:.3e}\n"
     )
+    lines.append("\n## General formulation and Phase-I evidence\n")
+    lines.append(
+        "- The general multi-coverer QUBO (`qic_panel/general/qubo.py`) encodes "
+        "the coverage reward and shaping exactly with one-hot coverage-count "
+        "variables; it is verified by exhaustive small-instance checks.\n"
+        "- The exact kernel removes 195 of 260 probes on the official dataset "
+        "with a certificate (optimum unchanged).\n"
+        "- The learned probe ranker and scaling benchmarks are reproducible with "
+        "`python3 -m qic_panel.cli benchmark --out artifacts`; see "
+        "`artifacts/phase1_evidence.md`.\n"
+    )
     return "".join(lines)
 
 
@@ -533,6 +544,24 @@ def cmd_reproduce(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_benchmark(args: argparse.Namespace) -> int:
+    from .benchmarks.scaling import run_all
+
+    payload = run_all(args.out)
+    print(
+        json.dumps(
+            {
+                "single_coverer_rows": len(payload["single_coverer"]),
+                "general_rows": len(payload["general"]),
+                "ai_compression_rows": len(payload["ai_transfer"]["compression"]),
+                "official_kernel": payload["official_kernel"],
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     from .validate import _main as validate_main
 
@@ -570,6 +599,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep = sub.add_parser("reproduce-template", help="reproduce the published random-panel Q")
     common(p_rep)
     p_rep.set_defaults(func=cmd_reproduce)
+
+    p_bench = sub.add_parser(
+        "benchmark", help="run the Phase-I scaling / AI evidence benchmarks"
+    )
+    p_bench.add_argument("--out", default="artifacts")
+    p_bench.set_defaults(func=cmd_benchmark)
 
     p_val = sub.add_parser("validate", help="validate a selected-probes CSV")
     p_val.add_argument("--panel", required=True)
