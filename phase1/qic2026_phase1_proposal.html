@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QIC-2026 Phase I proposal</title>
+<style>
+@page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+  font-size: 9.8pt;
+  line-height: 1.34;
+  color: #17202a;
+  max-width: 180mm;
+  margin: 0 auto;
+}
+h1 { font-size: 17pt; line-height: 1.12; margin: 0 0 3mm; color: #0b4f6c; }
+h2 { font-size: 12.5pt; margin: 4.5mm 0 1.5mm; color: #0b4f6c; border-bottom: 1px solid #c9d6df; padding-bottom: 0.8mm; }
+h3 { font-size: 10.6pt; margin: 3mm 0 1.2mm; color: #123b4a; }
+p { margin: 0 0 2.4mm; text-align: justify; }
+ul, ol { margin: 0 0 2.4mm 5mm; padding: 0; }
+li { margin: 0 0 1mm; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.6pt; background: #eef3f6; padding: 0.2mm 1mm; border-radius: 1mm; }
+pre { background: #f4f7f9; border-left: 2.5pt solid #0b4f6c; padding: 2.5mm 3mm; overflow-x: auto; margin: 0 0 3mm; }
+pre code { background: transparent; padding: 0; font-size: 8.4pt; line-height: 1.35; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 3mm; font-size: 8.8pt; }
+th, td { border: 0.5pt solid #b8c7d0; padding: 1.1mm 1.6mm; text-align: left; vertical-align: top; }
+th { background: #e8f0f4; font-weight: bold; }
+strong { color: #102b36; }
+blockquote { margin: 0 0 2.4mm; padding-left: 3mm; border-left: 2pt solid #7aa6b8; color: #34495e; }
+</style>
+</head>
+<body>
+<h1>QIC-2026 Phase I — Clinical Gene Panel Design</h1>
+<h2>Team Introduction</h2>
+<p><strong>Team:</strong> [Team name] — [institution / affiliation] <strong>Members:</strong> [Name] (team lead, quantum optimisation), [Name] (machine learning), [Name] (genomics / bioinformatics), [Name] (software engineering).</p>
+<p>We are a cross-disciplinary team spanning quantum optimisation, machine learning, and clinical genomics. We have already built a working prototype for this track: an exact reconstruction of the official objective, a verified QUBO formulation, an exact classical ground truth, a chromosome-decomposed QAOA demonstrator, and a learned probe-ranking layer. That prototype is the feasibility evidence behind this proposal. [Add 1–2 concrete credentials per member: publications, prior hackathons, clinical data experience.]</p>
+<h2>Proposed Quantum + AI Solution</h2>
+<h3>1. The problem</h3>
+<p>Sidra Medicine needs a sequencing panel of at most budget <code>B = 100</code> that covers clinically important genomic targets while controlling off-target risk, GC content, and melting temperature. The track provides 80 targets, 260 candidate probes, a binary coverage matrix <code>cover.csv</code>, and the official objective</p>
+<pre><code>Q(x) = P_B · max(0, Σ_p c_p x_p − B)²
+     + ρ Σ_p (off_p / σ_off) x_p
+     + γ Σ_p ((GC_p − μ_GC) / σ_GC)² x_p
+     + τ Σ_p ((Tm_p − μ_Tm) / σ_Tm)² x_p
+     − α Σ_t w_t · min(1, Cov_t)
+     + ξ Σ_t (Cov_t − 1)²,</code></pre>
+<p>with <code>Cov_t = Σ_p a_{p,t} x_p</code>, <code>P_B = 1000</code>, <code>ξ = 100</code>, <code>ρ = γ = τ = 10</code>, <code>α = 1</code>, <code>B = 100</code>, and sample standard deviations over all candidate probes. Lower <code>Q</code> is better.</p>
+<h3>2. Scientific insight: separate what is provable from what needs search</h3>
+<p>The provided <code>cover.csv</code> gives every target exactly one covering probe. This is a special case, not an assumption: it means <code>Cov_t ∈ {0,1}</code>, so for every feasible panel the coverage terms become linear and the objective collapses to a <strong>0/1 knapsack</strong> plus a one-sided budget penalty. We exploit that structure in three ways:</p>
+<ol><li><strong>Exact ground truth.</strong> Dynamic programming over the 65 covering probes proves the global optimum; branch-and-bound independently reproduces it. On the official instance the optimum is <code>Q = 2861.9212</code> at cost 100, 48 probes, 63/80 targets, 80.804% weighted coverage.</li><li><strong>Benchmark reproduction.</strong> The same objective reproduces the published random-panel benchmark: <code>Q = 7529.5887</code> versus the published <code>7529.6</code> (absolute error 0.0113). The objective is validated before any optimisation claim is made.</li><li><strong>Structural reduction.</strong> Cover edges are same-chromosome and 195 of 260 probes cover nothing. These facts give a polynomial exact solver for this instance and a clean baseline against which every quantum or AI component is measured.</li></ol>
+<p>Because we know the correct answer on the provided instance, we can verify that a quantum or AI pipeline is not merely producing a plausible panel.</p>
+<h3>3. General multi-coverer formulation</h3>
+<p>Real panels are not one-coverer: a target is usually covered by several probes, so <code>Cov_t</code> is an integer and the reward <code>min(1, Cov_t)</code> and shaping <code>(Cov_t − 1)²</code> are genuinely non-linear. We therefore formulate the general problem, not just the provided special case.</p>
+<p>For each target <code>t</code> with <code>k_t</code> covering probes, introduce one-hot variables <code>z_{t,c}</code> meaning “target <code>t</code> is covered exactly <code>c</code> times”, <code>c = 0..k_t</code>. Then</p>
+<pre><code>Σ_c z_{t,c} = 1,                         Σ_c c · z_{t,c} = Σ_{p covers t} x_p,
+min(1, Cov_t) = Σ_{c ≥ 1} z_{t,c},       (Cov_t − 1)² = Σ_c (c − 1)² z_{t,c}.</code></pre>
+<p>The two equalities are enforced with a quadratic penalty <code>P</code>; the budget penalty is encoded exactly with power-of-two slack bits. With <code>P</code> above a conservative bound on the remaining objective range, for every probe selection <code>x</code></p>
+<pre><code>min_{z, slack} E(x, z, slack) = Q(x).</code></pre>
+<p>This is an <strong>exact reformulation</strong>, not a relaxation. We verify it by brute force on small multi-coverer instances: all subsets of probes, all one-hot assignments, and all slack assignments agree with the official evaluator.</p>
+<h3>4. The AI layer: learned instance reduction, not a black box</h3>
+<p>The AI component answers a concrete question: <em>which probes deserve to enter the quantum QUBO when the candidate set is large?</em> We train a gradient-boosted ranker on exact-labelled small panels. Probe features are cost, probe quality, off-target/GC/Tm deviations, degree, covered clinical weight, and target scarcity <code>1/k_t</code>. The label is a Boltzmann-weighted optimal-panel membership frequency from exact enumeration, which is smoother than a single binary optimal panel. The model is trained on small instances and evaluated on <strong>held-out instances</strong>, not held-out rows.</p>
+<p>Two safeguards keep the reduction honest:</p>
+<ul><li><strong>Exact kernel.</strong> Probes that cover no target, and probes dominated on an identical coverage set by a cheaper/cleaner probe, are removed with a certificate: the optimum is unchanged.</li><li><strong>Coverage-aware selection.</strong> A pure top-<code>k</code> list can pick redundant alternatives and leave a target uncovered. The selector mixes learned importance with the clinical weight of newly covered targets, then repairs uncovered targets by swaps.</li></ul>
+<p>On held-out panels the gradient-boosted ranker reaches Pearson 0.592 and Spearman 0.516 against exact importance labels. At 60% retention (8.2 probes on average) the compressed exact optimum still equals the full optimum on 83.3% of test panels, with mean <code>Q</code> gap 4.25 and 99.65% coverage. At 40% retention the exact rate is 66.7% — the honest trade-off: aggressive compression is a speed/quality knob, not a free lunch.</p>
+<h3>5. Hybrid pipeline</h3>
+<pre><code>raw probes
+   │  exact kernel + learned ranker + coverage-aware selection
+   ▼
+compressed candidate set
+   │  chromosome decomposition (all cover edges are same-chromosome)
+   ▼
+per-chromosome QUBO blocks  ──►  QAOA / annealer / emulator
+   │  Lagrangian coordination for the global budget
+   ▼
+classical repair + exact verification on small blocks
+   ▼
+validated panel</code></pre>
+<p>The decomposition is exact for the coverage graph because every cover edge lies on one chromosome. The budget couples the blocks, so a Lagrangian multiplier coordinates them; the multiplier is positive at <code>B = 100</code>, confirming that the budget is binding. The classical exact solver remains the verification backbone: quantum and AI components are accepted only if they survive the same evaluator and validator as the exact baseline.</p>
+<h3>6. Resource estimates</h3>
+<p>For the official instance the QUBO has 72 logical variables (65 covering probes + 7 slack bits). Chromosome blocks are small: the <code>chr5</code> block has 10 qubits and is solved exactly by a <code>p = 1</code> statevector QAOA. The general multi-coverer encoding adds one-hot variables per target, so the variable count grows as <code>n_probes + Σ_t (k_t + 1) + slack</code>.</p>
+<p>Phase II will use statevector simulation for blocks up to ~24 qubits, shot-based sampling and hardware/emulator runs beyond that, and will report circuit depth and shot counts per block. Scaling projections come from measured block sizes, not an unqualified “quantum advantage” claim.</p>
+<h3>7. Preliminary evidence</h3>
+<table>
+<thead><tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr></thead><tbody>
+<tr>
+<td>Objective is correct</td>
+<td>Published benchmark reproduced: <code>7529.5887</code> vs <code>7529.6</code></td>
+</tr>
+<tr>
+<td>Exact optimum on the track instance</td>
+<td><code>Q = 2861.9212</code>, cost 100, 48 probes, 63/80 targets, 80.804%</td>
+</tr>
+<tr>
+<td>Coverage hedge</td>
+<td><code>Q = 3120.0543</code>, 87.5% weighted coverage, cost 100</td>
+</tr>
+<tr>
+<td>General multi-coverer QUBO</td>
+<td>Exact to machine precision on exhaustive small-instance checks</td>
+</tr>
+<tr>
+<td>Exact classical scaling</td>
+<td>200 / 500 / 1,000-target instances solved exactly in 0.05 / 0.45 / 3.3 s</td>
+</tr>
+<tr>
+<td>AI transfer</td>
+<td>Held-out Pearson 0.592, Spearman 0.516</td>
+</tr>
+<tr>
+<td>AI compression</td>
+<td>60% retention: 83.3% exact, mean <code>Q</code> gap 4.25, 99.65% coverage</td>
+</tr>
+<tr>
+<td>Quantum demonstrator (official block)</td>
+<td><code>chr5</code> 10-qubit QAOA (<code>p = 1</code>) finds the block ground state</td>
+</tr>
+<tr>
+<td>Quantum demonstrator (general QUBO)</td>
+<td>10-qubit QAOA finds the ground state of a multi-coverer QUBO; decoded <code>Q = 19.594</code> matches the exact optimum</td>
+</tr>
+<tr>
+<td>Reproducibility</td>
+<td>56 automated tests; independent validator recomputes every KPI from raw CSVs</td>
+</tr>
+</tbody></table>
+<p>General scaling experiments (20 / 50 / 100 targets, 2–4 coverers per target) are in the repository. On the 50-target / 91-probe instance, AI-pruned search found a better panel than full simulated annealing (<code>Q = 695.63</code> vs <code>734.37</code>) with about 5× less search time; on the 100-target / 191-probe instance it was about 2.8× faster for a 1.5% <code>Q</code> gap. The point is not that 72 variables demonstrate quantum advantage; it is that the verification backbone, the general formulation, and the AI reduction layer already exist and can be measured.</p>
+<h2>Novelty, Scalability &amp; Expected Impact</h2>
+<h3>Novelty</h3>
+<p>The contribution is not “QAOA on a small graph”. It is a <strong>verification-first hybrid pipeline</strong> with three specific ideas:</p>
+<ol><li><strong>Exact structural reduction plus a published-benchmark certificate.</strong> The objective is reconstructed and validated to four decimals before optimisation, making every later claim auditable.</li><li><strong>General multi-coverer QUBO with exact auxiliary encoding.</strong> One-hot coverage-count variables make the non-linear reward and shaping terms exact, so the formulation stays correct when the cover matrix is not one-coverer — the regime real panels live in.</li><li><strong>Learned, certificate-backed instance reduction.</strong> A ranker trained on exact small-panel labels prunes candidates, while an exact kernel removes provably irrelevant probes. AI is not a substitute for correctness; it makes the quantum subproblem small enough to be meaningful, with the classical optimum as the acceptance test.</li></ol>
+<p>Typical QUBO panel formulations assume one-coverer targets, approximate the non-linear coverage terms with penalties, and prune candidates by heuristic scores. This pipeline removes all three shortcuts, and each removal is checked against the official evaluator rather than asserted.</p>
+<h3>Scalability</h3>
+<p>The exact DP is polynomial in budget and probes and already handles 1,000 targets / 1,300 probes. That is the classical ceiling, and it is intentional: it defines the ground truth. Beyond it the general QUBO is NP-hard, which is where the hybrid path matters. The route is: exact kernel and learned ranker reduce the candidate set; chromosome decomposition produces small blocks; QAOA/annealing samples each block; Lagrangian coordination handles the global budget; classical repair and exact verification close the loop. Each step is measurable against the exact solver wherever exactness is still available.</p>
+<h3>Expected impact</h3>
+<p>At a fixed sequencing budget, better panel design means more clinically weighted targets covered and fewer risky probes (off-target, GC, Tm). On the official instance the Q-optimal panel covers 80.804% of clinical weight at cost 100; the coverage-optimal hedge reaches 87.5%. The same pipeline generalises to other assay-design problems where a budget couples many small, structured subproblems. For Sidra Medicine the value is a faster, auditable design loop: propose a panel, verify every KPI, and quantify the coverage/risk trade-off before ordering probes.</p>
+<h2>References</h2>
+<ol><li>QIC-2026 Clinical Gene Panel Design track brief and template, Sidra Medicine / Aqora.</li><li>Farhi, Goldstone, Gutmann, “A Quantum Approximate Optimization Algorithm,” arXiv:1411.4028.</li><li>Lucas, “Ising formulations of many NP problems,” Frontiers in Physics, 2014.</li><li>Glover, Kochenberger, Du, “Quantum Bridge Analytics I,” 2019.</li><li>Kochenberger et al., “The unconstrained binary quadratic programming problem: a survey,” 2014.</li></ol>
+</body>
+</html>

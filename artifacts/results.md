@@ -30,3 +30,8 @@ The official objective weights each covered target at `xi = 100` and its clinica
 ## QUBO verification
 - max |Q(x) − min_slack E(x,slack)| = 9.095e-13
 - max |min_slack E − brute-force slack min| = 2.694e-09
+
+## General formulation and Phase-I evidence
+- The general multi-coverer QUBO (`qic_panel/general/qubo.py`) encodes the coverage reward and shaping exactly with one-hot coverage-count variables; it is verified by exhaustive small-instance checks.
+- The exact kernel removes 195 of 260 probes on the official dataset with a certificate (optimum unchanged).
+- The learned probe ranker and scaling benchmarks are reproducible with `python3 -m qic_panel.cli benchmark --out artifacts`; see `artifacts/phase1_evidence.md`.

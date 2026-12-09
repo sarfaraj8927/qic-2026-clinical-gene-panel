@@ -15,6 +15,9 @@ the optimisation, and proves the optimum exactly.
   **80.804 %**
 * Exact optimum, verified independently by dynamic programming and by
   branch-and-bound.
+* **Beyond the provided instance:** an exact general multi-coverer QUBO, a
+  certificate-backed exact kernel, a learned probe ranker, and measured scaling
+  evidence (`artifacts/phase1_evidence.md`).
 
 ---
 
@@ -135,6 +138,11 @@ Key facts:
 * **QAOA** (pure-Python statevector, no Qiskit) is run on the `chr5` block
   (10 qubits, `p = 1`) and finds its exact ground state (`benefit gap = 0`).
   Larger blocks are rejected rather than faked.
+* The same QAOA simulator finds the ground state of a **general multi-coverer
+  QUBO** (10 variables, 2 targets, 2 coverers per target). Decoding the sampled
+  bits gives `Q = 19.594`, equal to the exact optimum. This checks the whole
+  chain — one-hot encoding, quantum sampling, decoding, official evaluator —
+  not just a single-coverer block.
 
 ### QUBO verification
 
@@ -144,7 +152,94 @@ The slack encoding is exact, not a penalty approximation.
 
 ---
 
-## 4. Bugs in the original framework, and what replaced them
+## 4. Beyond the special case: general panels, AI compression and scaling
+
+The provided `cover.csv` is one-coverer, but real panels are not: a target is
+usually covered by several probes, so `Cov_t` is an integer and the coverage
+reward and shaping terms are genuinely non-linear. The repository now contains a
+general formulation and the evidence needed to defend it in Phase I.
+
+### 4.1 Exact multi-coverer QUBO
+
+For each target `t` with `k_t` covering probes, introduce one-hot variables
+`z[t,c]` meaning "target `t` is covered exactly `c` times" (`c = 0..k_t`):
+
+```
+Σ_c z[t,c] = 1
+Σ_c c·z[t,c] = Σ_{p covers t} x_p
+min(1, Cov_t) = Σ_{c≥1} z[t,c]
+(Cov_t − 1)² = Σ_c (c−1)² z[t,c]
+```
+
+Both equalities are enforced with a quadratic penalty; the budget is encoded
+with power-of-two slack bits. For every probe selection, the minimum over the
+auxiliary variables equals the official `Q(x)` exactly. This is checked by
+brute force on small instances: every subset of probes × every one-hot
+assignment × every slack assignment agrees with the evaluator
+(`tests/test_general.py`). The encoding lives in `qic_panel/general/qubo.py`.
+
+### 4.2 Exact kernel and learned compression
+
+Two reduction layers precede the quantum stage:
+
+* **Exact kernel** (`qic_panel/general/kernel.py`): probes that cover no target
+  are irrelevant; probes dominated on an identical coverage set by a
+  cheaper/cleaner probe are also irrelevant. Both removals are certificates, so
+  the optimum is unchanged. On the official dataset this removes 195 of 260
+  probes with no loss (`Q = 2861.9212` after reduction).
+* **Learned ranker** (`qic_panel/ai/`): a gradient-boosted model maps probe
+  features (cost, quality, off-target/GC/Tm deviations, degree, covered weight,
+  target scarcity) to a Boltzmann-weighted optimal-panel importance label from
+  exact enumeration. It is trained on small instances and evaluated on
+  **held-out instances**. A coverage-aware selector then mixes learned
+  importance with the clinical weight of newly covered targets, so the
+  compressed set does not simply pick redundant alternatives.
+
+Held-out ranking quality is Pearson **0.592**, Spearman **0.516**. Compression
+retention (gradient boosting + coverage-aware selection, exact solve on the
+compressed set):
+
+| keep fraction | mean probes kept | mean Q gap | exact % | coverage % |
+|---:|---:|---:|---:|---:|
+| 0.4 | 5.4 | 11.50 | 66.7 | 98.73 |
+| 0.5 | 6.8 | 4.43 | 75.0 | 99.65 |
+| 0.6 | 8.2 | 4.25 | 83.3 | 99.65 |
+| 0.8 | 10.8 | 0.14 | 91.7 | 100.00 |
+
+The honest reading: compression is a speed/quality knob. At 60% retention the
+compressed optimum is still exact on 83% of test panels; aggressive 40%
+retention is faster but loses the optimum on a third of them.
+
+### 4.3 Measured scaling
+
+`python3 -m qic_panel.cli benchmark --out artifacts` reproduces
+`artifacts/phase1_evidence.md`. Exact classical backbone (one-coverer regime,
+budget = 60% of total covering cost):
+
+| targets | covering probes | exact Q | cost | coverage % | seconds |
+|---:|---:|---:|---:|---:|---:|
+| 200 | 131 | 5937.08 | 200 | 80.57 | 0.05 |
+| 500 | 342 | 15098.68 | 512 | 79.69 | 0.45 |
+| 1000 | 692 | 30569.04 | 1032 | 80.34 | 3.32 |
+
+General multi-coverer instances (2–4 coverers per target), full simulated
+annealing versus AI-pruned search:
+
+| targets | covering probes | full Q | full cov % | full s | AI k | AI Q | AI cov % | AI s |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 20 | 33 | 195.47 | 100.00 | 0.20 | 20 | 244.73 | 95.31 | 0.12 |
+| 50 | 91 | 734.37 | 93.06 | 1.28 | 46 | 695.63 | 92.36 | 0.26 |
+| 100 | 191 | 1243.47 | 98.64 | 18.48 | 96 | 1261.97 | 94.22 | 6.53 |
+
+On the 50-target instance AI pruning finds a **better** panel (`695.63` vs
+`734.37`) with about **5× less** search time; on the 100-target instance it is
+about **2.8× faster** for a 1.5% `Q` gap. The 20-target case shows the limit:
+compressing to 20 probes costs coverage because the instance is too small to
+have spare redundancy.
+
+---
+
+## 5. Bugs in the original framework, and what replaced them
 
 | Original issue | Fix |
 |---|---|
@@ -159,7 +254,7 @@ The slack encoding is exact, not a penalty approximation.
 
 ---
 
-## 5. Layout
+## 6. Layout
 
 ```
 qic_panel/
@@ -176,19 +271,33 @@ qic_panel/
     chromosome.py      same-chromosome partition + summary
     lagrangian.py      budget allocation, binding λ, repair
     qaoa.py            pure-Python statevector QAOA
+  general/
+    instances.py       synthetic multi-coverer generator (chromosome-safe)
+    exact.py           exhaustive ground truth + labels for small instances
+    qubo.py            exact one-hot multi-coverer QUBO
+    solvers.py         greedy + SA + add/remove/swap polish
+    kernel.py          certificate-backed exact probe reduction
+  ai/
+    ranker.py          features, Boltzmann labels, linear/MLP/boosted models
+    compress.py        coverage-aware candidate selection
+  benchmarks/
+    scaling.py         reproducible Phase-I evidence generator
   validate.py          independent submission validator
-  cli.py               `all`, `solve`, `reproduce-template`, `validate`
+  cli.py               `all`, `solve`, `benchmark`, `reproduce-template`, `validate`
 configs/official.json  machine-readable official config
-tests/                 48 unittest tests (data, objective, QUBO, solvers, hybrid, validator)
-artifacts/             submission panel, metrics, QUBO, Pareto, validation, summary
+phase1/                Phase-I concept document mapped to the judging rubric
+tests/                 56 unittest tests (data, objective, QUBO, general, AI, solvers, hybrid, validator)
+artifacts/             submission panel, metrics, QUBO, Pareto, Phase-I evidence, validation
 ```
 
-Only the Python standard library is required. `numpy` is optional (used only to
-reconstruct the template panel live; a hard-coded fallback is included).
+The core submission path uses only the Python standard library. `numpy` is
+required for the general-instance exact enumeration, the AI ranker and the
+scaling benchmarks; the original single-coverer solvers keep the hard-coded
+template fallback.
 
 ---
 
-## 6. Usage
+## 7. Usage
 
 ```bash
 # Everything: solve, verify, validate, write artifacts
@@ -200,6 +309,9 @@ python3 -m qic_panel.cli solve --mode ilp   --objective coverage
 
 # Reproduce the published random-panel benchmark
 python3 -m qic_panel.cli reproduce-template
+
+# Regenerate the Phase-I scaling / general / AI evidence
+python3 -m qic_panel.cli benchmark --out artifacts
 
 # Independently validate a submitted panel
 python3 -m qic_panel.cli validate --panel artifacts/selected_probes.csv \
@@ -214,7 +326,7 @@ panels, and any mismatch between saved metrics and a from-scratch recomputation.
 
 ---
 
-## 7. Submission
+## 8. Submission
 
 `artifacts/selected_probes.csv` is the Q-optimal panel (the template states
 `Q` is **lower is better**). If the leaderboard instead ranks weighted coverage,
@@ -238,16 +350,26 @@ Aqora submission flow (web UI; there is no CLI):
 4. **Publish version** (immutable snapshot).
 5. Submit the published version from the track's **Submission** tab.
 
-A GitHub mirror is optional and is not used by Aqora for scoring.
+GitHub hosting is not used by Aqora; only the published version is evaluated.
 
-## 8. Honest limitations
+## 9. Honest limitations
 
 * The Aqora leaderboard metric is not publicly readable without authentication;
   the objective used here is the one printed in the track template, reproduced
   exactly. The coverage-optimal panel is included as a hedge.
 * The Lagrangian/QAOA components are demonstrated on sub-problems and compared
   against exact optima. They are **not** claimed to beat the classical exact
-  solver on a 65-item knapsack.
+  solver on a 65-item knapsack, and 72 logical variables do **not** demonstrate
+  quantum advantage. The quantum path targets the general multi-coverer regime.
 * The dataset happens to have exactly one covering probe per target, which is
-  what makes the objective linear. The code still evaluates the general
-  `(Cov−1)²` formula, so it remains correct if the cover matrix changes.
+  what makes the objective linear. The general one-hot QUBO in
+  `qic_panel/general/qubo.py` removes that assumption and is verified exactly on
+  small instances; larger general instances are solved by heuristics because the
+  problem is NP-hard there.
+* AI compression is a speed/quality knob, not a lossless operation. At 60%
+  retention the compressed optimum is exact on 83% of held-out small panels; at
+  40% it is exact on 67%. The exact kernel, by contrast, is lossless by
+  construction. The current ranker is trained only on small instances (at most
+  20 covering probes); scaling the training set is a Phase II task.
+* The Phase-I proposal uses placeholders for team names and affiliations until
+  the team supplies them.
