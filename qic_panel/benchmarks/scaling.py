@@ -165,11 +165,17 @@ def ai_transfer_experiment(
         for seed in test_seeds
     ]
     training = build_training_set(train_objectives, temperature=5.0, max_probes=20)
+    binary_training = build_training_set(
+        train_objectives, max_probes=20, label_mode="binary"
+    )
     models = {
         "linear": LinearRanker(l2=1e-2).fit(training.X, training.y),
         "gradient_boosting": GradientBoostRanker(
             n_estimators=150, learning_rate=0.05, min_samples_leaf=4, l2=1e-3
         ).fit(training.X, training.y),
+        "gradient_boosting_binary_labels": GradientBoostRanker(
+            n_estimators=150, learning_rate=0.05, min_samples_leaf=4, l2=1e-3
+        ).fit(binary_training.X, binary_training.y),
     }
 
     ranking_metrics: Dict[str, Dict[str, float]] = {}
@@ -409,9 +415,15 @@ def render_markdown(payload: Dict[str, object]) -> str:
         "| model | Pearson | Spearman | top-25% importance |",
         "|---|---:|---:|---:|",
     ]
+    display_names = {
+        "linear": "linear",
+        "gradient_boosting": "gradient boosting (Boltzmann labels)",
+        "gradient_boosting_binary_labels": "gradient boosting (binary labels)",
+    }
     for name, metrics in transfer["ranking_metrics"].items():
+        label = display_names.get(name, name)
         lines.append(
-            f"| {name} | {_fmt(metrics['pearson'])} | {_fmt(metrics['spearman'])} | "
+            f"| {label} | {_fmt(metrics['pearson'])} | {_fmt(metrics['spearman'])} | "
             f"{_fmt(metrics['top_0.25_mean_importance'])} |"
         )
     lines += [
@@ -454,7 +466,8 @@ def render_markdown(payload: Dict[str, object]) -> str:
         "- The exact DP is a real classical ground truth at panel scale (thousands of probes).",
         "- The general multi-coverer QUBO removes the single-coverer assumption and is verified exactly.",
         "- The learned ranker transfers to unseen panels; at 60% retention the compressed optimum is still exact on most test panels.",
-        "- AI pruning cuts search time by several-fold on medium general instances while keeping coverage close to the full search.",
+        "- Boltzmann labels improve rank correlation over binary optimal-panel labels, with the same 60%-retention compression.",
+        "- AI pruning halves the candidate set on medium general instances while keeping coverage close to the full search; wall-clock timings are device-dependent.",
         "",
     ]
     return "\n".join(lines)

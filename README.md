@@ -195,9 +195,14 @@ Two reduction layers precede the quantum stage:
   importance with the clinical weight of newly covered targets, so the
   compressed set does not simply pick redundant alternatives.
 
-Held-out ranking quality is Pearson **0.592**, Spearman **0.516**. Compression
-retention (gradient boosting + coverage-aware selection, exact solve on the
-compressed set):
+Held-out ranking quality is Pearson **0.592**, Spearman **0.516**. An ablation
+that trains the same booster on binary optimal-panel labels scores **0.581 /
+0.498**; compression at 60% is unchanged. Boltzmann smoothing therefore improves
+rank correlation, but the final compressed panel is not sensitive to it in this
+small experiment.
+
+Compression retention (gradient boosting + coverage-aware selection, exact solve
+on the compressed set):
 
 | keep fraction | mean probes kept | mean Q gap | exact % | coverage % |
 |---:|---:|---:|---:|---:|
@@ -218,24 +223,26 @@ budget = 60% of total covering cost):
 
 | targets | covering probes | exact Q | cost | coverage % | seconds |
 |---:|---:|---:|---:|---:|---:|
-| 200 | 131 | 5937.08 | 200 | 80.57 | 0.05 |
-| 500 | 342 | 15098.68 | 512 | 79.69 | 0.45 |
-| 1000 | 692 | 30569.04 | 1032 | 80.34 | 3.32 |
+| 200 | 131 | 5937.08 | 200 | 80.57 | 0.02 |
+| 500 | 342 | 15098.68 | 512 | 79.69 | 0.21 |
+| 1000 | 692 | 30569.04 | 1032 | 80.34 | 1.77 |
 
 General multi-coverer instances (2–4 coverers per target), full simulated
-annealing versus AI-pruned search:
+annealing versus AI-pruned search (roughly half the candidate probes):
 
-| targets | covering probes | full Q | full cov % | full s | AI k | AI Q | AI cov % | AI s |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 20 | 33 | 195.47 | 100.00 | 0.20 | 20 | 244.73 | 95.31 | 0.12 |
-| 50 | 91 | 734.37 | 93.06 | 1.28 | 46 | 695.63 | 92.36 | 0.26 |
-| 100 | 191 | 1243.47 | 98.64 | 18.48 | 96 | 1261.97 | 94.22 | 6.53 |
+| targets | covering probes | full Q | full cov % | AI k | AI Q | AI cov % |
+|---:|---:|---:|---:|---:|---:|---:|
+| 20 | 33 | 195.47 | 100.00 | 20 | 244.73 | 95.31 |
+| 50 | 91 | 734.37 | 93.06 | 46 | 695.63 | 92.36 |
+| 100 | 191 | 1243.47 | 98.64 | 96 | 1261.97 | 94.22 |
 
 On the 50-target instance AI pruning finds a **better** panel (`695.63` vs
-`734.37`) with about **5× less** search time; on the 100-target instance it is
-about **2.8× faster** for a 1.5% `Q` gap. The 20-target case shows the limit:
+`734.37`); on the 100-target instance it lands within 1.5% of the full search
+`Q` while evaluating half the probes. The 20-target case shows the limit:
 compressing to 20 probes costs coverage because the instance is too small to
-have spare redundancy.
+have spare redundancy. Wall-clock times are recorded in
+`artifacts/phase1_evidence.md`, but this shared device is noisy enough that the
+stable claim is the candidate reduction, not a fixed speedup factor.
 
 ---
 
@@ -286,7 +293,7 @@ qic_panel/
   cli.py               `all`, `solve`, `benchmark`, `reproduce-template`, `validate`
 configs/official.json  machine-readable official config
 phase1/                Phase-I concept document mapped to the judging rubric
-tests/                 56 unittest tests (data, objective, QUBO, general, AI, solvers, hybrid, validator)
+tests/                 57 unittest tests (data, objective, QUBO, general, AI, solvers, hybrid, validator)
 artifacts/             submission panel, metrics, QUBO, Pareto, Phase-I evidence, validation
 ```
 

@@ -29,7 +29,7 @@ details and full benchmarks are reserved for Phase II.
 | Scientific & Technical Merit | 25% | §2 exact objective + benchmark reproduction; §3 exact general QUBO; §7 evidence table |
 | Quantum + AI Relevance | 20% | §4 learned ranker; §5 hybrid pipeline; §6 resource estimates; §7 QAOA and AI results |
 | Innovation & Originality | 20% | §4 learned, certificate-backed reduction; §3 exact multi-coverer encoding; Novelty paragraph |
-| Feasibility | 15% | Working prototype, 56 tests, independent validator, measured runtimes |
+| Feasibility | 15% | Working prototype, 57 tests, independent validator, measured runtimes |
 | Scalability | 10% | §6 resource estimates; §7 200/500/1000-target scaling; Scalability paragraph |
 | Impact & Challenge Relevance | 10% | Clinical coverage/risk trade-off; Sidra design loop; Impact paragraph |
 
